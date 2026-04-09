@@ -73,3 +73,43 @@ export interface FrenteKPIData {
   pctTecAdherente: number;     // % tec aderente
   tecNaoVenderam: string[];    // technicians who didn't sell
 }
+
+export interface ManualComissionamentoFormData {
+  nome: string;
+  login_criador: string;
+  alocacao: string;
+  data: string;
+  mes_instalado: string;
+  tipo_venda: string;
+  proposta: string;
+  data_envio_grupo: string;
+  contrato: string;
+  valores: string;
+  data_agen: string;
+  data_exec: string;
+  observacoes: string;
+  janela: string;
+  pagamento: string;
+  mes_ano_proposta: string;
+  status: 'PENDENTE' | 'CONFIRMADA' | 'CANCELADA';
+}
+
+export interface ManualComissionamentoSubmitData {
+  nome: string;
+  login_criador: string;
+  alocacao: string;
+  data: string;
+  mes_instalado: string | null;
+  tipo_venda: string;
+  proposta: string;
+  data_envio_grupo: string;
+  contrato: string;
+  valores: number | null;
+  data_agen: string;
+  data_exec: string;
+  observacoes: string | null;
+  janela: string | null;
+  pagamento: string | null;
+  mes_ano_proposta: string | null;
+  status: 'PENDENTE' | 'CONFIRMADA' | 'CANCELADA';
+}

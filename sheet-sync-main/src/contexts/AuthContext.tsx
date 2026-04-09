@@ -1,4 +1,4 @@
-﻿﻿﻿﻿import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { externalSupabase } from '@/integrations/supabase/externalClient';
 
@@ -132,11 +132,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         ok: true,
         message: 'Cadastro realizado! Aguarde aprovação do administrador para acessar.',
       };
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Erro no cadastro:', error);
+      const message = error instanceof Error ? error.message : 'Erro ao realizar cadastro';
       return {
         ok: false,
-        message: error.message || 'Erro ao realizar cadastro',
+        message,
       };
     }
   };
@@ -172,11 +173,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       return { ok: true, message: 'Login realizado com sucesso!' };
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Erro no login:', error);
+      const message = error instanceof Error ? error.message : 'Erro ao realizar login';
       return {
         ok: false,
-        message: error.message || 'Erro ao realizar login',
+        message,
       };
     }
   };

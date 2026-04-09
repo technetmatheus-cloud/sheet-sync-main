@@ -1,6 +1,12 @@
 import { useState, useCallback, useMemo } from 'react';
 import { externalSupabase } from '@/integrations/supabase/externalClient';
-import { ComissionamentoData, ComissionamentoFilters, TecnicoFrente, FrenteKPIData } from '@/types/comissionamento';
+import {
+  ComissionamentoData,
+  ComissionamentoFilters,
+  TecnicoFrente,
+  FrenteKPIData,
+  ManualComissionamentoSubmitData,
+} from '@/types/comissionamento';
 import * as XLSX from 'xlsx';
 
 // Generate a hash from row fields INCLUDING row index to keep "duplicate" rows
@@ -28,7 +34,7 @@ function parseDate(val: string | undefined | null): string | null {
   if (!val) return null;
   const str = val.toString().trim();
   if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.substring(0, 10);
-  const brMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+  const brMatch = str.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})$/);
   if (brMatch) {
     let day = brMatch[1];
     let month = brMatch[2];
@@ -131,9 +137,9 @@ export function useComissionamento() {
       }
 
       setData(allData);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Erro ao buscar comissionamento:', err);
-      setError(err.message || 'Erro ao carregar dados');
+      setError(err instanceof Error ? err.message : 'Erro ao carregar dados');
     } finally {
       setIsLoading(false);
     }
@@ -224,7 +230,7 @@ export function useComissionamento() {
 
     if (frentes && frentes.length > 0) {
       const frenteMap = new Map<string, string>();
-      frentes.forEach((tf: any) => {
+      frentes.forEach((tf: Pick<TecnicoFrente, 'nome' | 'frente'>) => {
         frenteMap.set((tf.nome || '').trim().toUpperCase(), tf.frente);
       });
       uniqueRecords = uniqueRecords.map(rec => ({
@@ -400,16 +406,16 @@ export function useComissionamento() {
     }).sort((a, b) => b.qtdConsultivo - a.qtdConsultivo);
 }, [filteredData, tecnicosFrente, filters.cidade]);
 
-   const submitManualEntry = useCallback(async (formData: Record<string, any>) => {
+   const submitManualEntry = useCallback(async (formData: ManualComissionamentoSubmitData) => {
     // Enrich with frente
     const { data: frentes } = await externalSupabase.from('tecnicos_frentes').select('nome, frente');
     let frente: string | null = null;
     if (frentes) {
-      const match = frentes.find((tf: any) => (tf.nome || '').trim().toUpperCase() === (formData.nome || '').trim().toUpperCase());
+      const match = frentes.find((tf: Pick<TecnicoFrente, 'nome' | 'frente'>) => (tf.nome || '').trim().toUpperCase() === (formData.nome || '').trim().toUpperCase());
       if (match) frente = match.frente;
     }
 
-    const record: any = {
+    const record: ComissionamentoData = {
       nome: formData.nome,
       login_criador: formData.login_criador,
       alocacao: formData.alocacao,

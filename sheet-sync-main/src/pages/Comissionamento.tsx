@@ -23,11 +23,12 @@ const Comissionamento: React.FC = () => {
   const navigate = useNavigate();
   const { signOut, profile } = useAuth();
   const hook = useComissionamento();
+  const { fetchData } = hook;
   const [activeTab, setActiveTab] = useState('kpis');
 
   useEffect(() => {
-    hook.fetchData();
-  }, []);
+    fetchData();
+  }, [fetchData]);
 
   const hasData = hook.allData.length > 0;
 

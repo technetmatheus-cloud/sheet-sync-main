@@ -4,18 +4,19 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, CheckCircle } from 'lucide-react';
+import { ManualComissionamentoFormData, ManualComissionamentoSubmitData } from '@/types/comissionamento';
 
 interface Props {
   open: boolean;
   onClose: () => void;
-  onSubmit: (data: Record<string, any>) => Promise<void>;
+  onSubmit: (data: ManualComissionamentoSubmitData) => Promise<void>;
   uniqueNomes: string[];
   uniqueCidades: string[];
 }
 
 const STATUS_OPTIONS = ['PENDENTE', 'CONFIRMADA', 'CANCELADA'];
 
-const emptyForm = {
+const emptyForm: ManualComissionamentoFormData = {
   nome: '', login_criador: '', alocacao: '', data: '', mes_instalado: '',
   tipo_venda: '', proposta: '', data_envio_grupo: '', contrato: '', valores: '',
   data_agen: '', data_exec: '', observacoes: '', janela: '', pagamento: '',
@@ -31,9 +32,9 @@ export const ComissionamentoFormDialog: React.FC<Props> = ({ open, onClose, onSu
   const set = (field: string, value: string) => setForm(prev => ({ ...prev, [field]: value }));
 
 
-  const requiredFields = ['nome', 'login_criador', 'alocacao', 'data', 'tipo_venda', 'proposta', 'data_envio_grupo', 'contrato', 'valores', 'data_agen', 'data_exec', 'status'];
+  const requiredFields: (keyof ManualComissionamentoFormData)[] = ['nome', 'login_criador', 'alocacao', 'data', 'tipo_venda', 'proposta', 'data_envio_grupo', 'contrato', 'valores', 'data_agen', 'data_exec', 'status'];
 
-  const isValid = requiredFields.every(f => (form as any)[f]?.toString().trim());
+  const isValid = requiredFields.every(field => form[field]?.toString().trim());
 
   const handleSubmit = async () => {
     if (!isValid) { setError('Preencha todos os campos obrigatórios.'); return; }
@@ -42,7 +43,7 @@ export const ComissionamentoFormDialog: React.FC<Props> = ({ open, onClose, onSu
     try {
       await onSubmit({
         ...form,
-        valores: form.valores ? parseFloat(form.valores.replace(/[^\d.,\-]/g, '').replace(',', '.')) : null,
+        valores: form.valores ? parseFloat(form.valores.replace(/[^\d.,-]/g, '').replace(',', '.')) : null,
         observacoes: form.observacoes || null,
         janela: form.janela || null,
         pagamento: form.pagamento || null,
@@ -55,8 +56,8 @@ export const ComissionamentoFormDialog: React.FC<Props> = ({ open, onClose, onSu
         setForm({ ...emptyForm });
         onClose();
       }, 1500);
-    } catch (err: any) {
-      setError(err.message || 'Erro ao enviar');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Erro ao enviar');
     } finally {
       setSubmitting(false);
     }

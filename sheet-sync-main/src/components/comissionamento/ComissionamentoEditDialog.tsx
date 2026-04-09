@@ -17,6 +17,7 @@ interface Props {
 }
 
 const STATUS_OPTIONS = ['PENDENTE', 'CONFIRMADA', 'CANCELADA'];
+type StatusOption = typeof STATUS_OPTIONS[number];
 
 const formatDateForInput = (val: string | null) => {
   if (!val) return '';
@@ -61,6 +62,7 @@ export const ComissionamentoEditDialog: React.FC<Props> = ({ open, onClose, onSa
   }, [record]);
 
   const set = (field: string, value: string) => setForm(prev => ({ ...prev, [field]: value }));
+  const parseErrorMessage = (err: unknown, fallback: string) => err instanceof Error ? err.message : fallback;
 
   const handleSave = async () => {
     if (!record?.id) return;
@@ -77,25 +79,21 @@ export const ComissionamentoEditDialog: React.FC<Props> = ({ open, onClose, onSa
         proposta: form.proposta || null,
         data_envio_grupo: form.data_envio_grupo || null,
         contrato: form.contrato || null,
-        valores: form.valores ? parseFloat(form.valores.replace(/[^\d.,\-]/g, '').replace(',', '.')) : null,
+        valores: form.valores ? parseFloat(form.valores.replace(/[^\d.,-]/g, '').replace(',', '.')) : null,
         data_agen: form.data_agen || null,
         data_exec: form.data_exec || null,
         observacoes: form.observacoes || null,
         janela: form.janela || null,
         pagamento: form.pagamento || null,
         mes_ano_proposta: form.mes_ano_proposta || null,
-        status: (form.status as any) || 'PENDENTE',
+        status: (form.status as StatusOption) || 'PENDENTE',
       };
       await onSave(record.id, updates);
       setSuccessMsg('Registro atualizado com sucesso!');
       setSuccess(true);
       setTimeout(() => { setSuccess(false); onClose(); }, 1200);
-      setTimeout(() => {
-        setSuccess(false);
-        onClose();
-      }, 1200);
-    } catch (err: any) {
-      setError(err.message || 'Erro ao salvar');
+    } catch (err: unknown) {
+      setError(parseErrorMessage(err, 'Erro ao salvar'));
     } finally {
       setSubmitting(false);
     }
@@ -114,8 +112,8 @@ export const ComissionamentoEditDialog: React.FC<Props> = ({ open, onClose, onSa
       setSuccessMsg('Registro excluído com sucesso!');
       setSuccess(true);
       setTimeout(() => { setSuccess(false); onClose(); }, 1200);
-    } catch (err: any) {
-      setError(err.message || 'Erro ao excluir');
+    } catch (err: unknown) {
+      setError(parseErrorMessage(err, 'Erro ao excluir'));
     } finally {
       setDeleting(false);
       setConfirmDelete(false);

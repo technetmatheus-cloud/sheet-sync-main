@@ -23,8 +23,8 @@ export const ComissionamentoFileUpload: React.FC<Props> = ({ onImport, isLoading
     try {
       const count = await onImport(file);
       setResult({ ok: true, message: `${count} registros importados com sucesso!` });
-    } catch (err: any) {
-      setResult({ ok: false, message: err.message || 'Erro ao importar' });
+    } catch (err: unknown) {
+      setResult({ ok: false, message: err instanceof Error ? err.message : 'Erro ao importar' });
     } finally {
       setUploading(false);
     }

@@ -33,15 +33,15 @@ const statusColor = (s: string | null) => {
 
 export const ComissionamentoTable: React.FC<Props> = ({ data, onUpdate, onDelete, uniqueNomes, uniqueCidades }) => {
   const [page, setPage] = useState(0);
-  const [sortField, setSortField] = useState<string>('nome');
+  const [sortField, setSortField] = useState<keyof ComissionamentoData>('nome');
   const [sortAsc, setSortAsc] = useState(true);
   const [editRecord, setEditRecord] = useState<ComissionamentoData | null>(null);
 
   const sorted = useMemo(() => {
     const arr = [...data];
     arr.sort((a, b) => {
-      const va = (a as any)[sortField] || '';
-      const vb = (b as any)[sortField] || '';
+      const va = a[sortField] ?? '';
+      const vb = b[sortField] ?? '';
       if (va < vb) return sortAsc ? -1 : 1;
       if (va > vb) return sortAsc ? 1 : -1;
       return 0;
@@ -52,7 +52,7 @@ export const ComissionamentoTable: React.FC<Props> = ({ data, onUpdate, onDelete
   const totalPages = Math.ceil(sorted.length / PAGE_SIZE);
   const pageData = sorted.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 
-  const handleSort = (field: string) => {
+  const handleSort = (field: keyof ComissionamentoData) => {
     if (sortField === field) setSortAsc(!sortAsc);
     else { setSortField(field); setSortAsc(true); }
   };
@@ -81,7 +81,7 @@ export const ComissionamentoTable: React.FC<Props> = ({ data, onUpdate, onDelete
                 {columns.map(col => (
                   <th
                     key={col.key}
-                    onClick={col.key !== 'actions' ? () => handleSort(col.key) : undefined}
+                    onClick={col.key !== 'actions' ? () => handleSort(col.key as keyof ComissionamentoData) : undefined}
                     className={`whitespace-nowrap ${col.key !== 'actions' ? 'cursor-pointer hover:text-primary transition-colors' : 'w-10'}`}
                   >
                             {col.label} {sortField === col.key ? (sortAsc ? '▲' : '▼') : ''}

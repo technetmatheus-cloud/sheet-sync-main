@@ -42,7 +42,28 @@ const PRIMARY_SERVICES = [
 const PIE_COLORS = ['#4facfe', '#764ba2', '#f093fb', '#f5576c', '#00f2fe', '#43e97b', '#38ef7d', '#ff6b6b', '#ffc107', '#17a2b8'];
 
 // Renderização customizada para fatia ativa
-const renderActiveShape = (props: any) => {
+interface PieDataItem {
+  name: string;
+  value: number;
+  productive: number;
+  productivity: number;
+  color: string;
+}
+
+interface ActiveShapeProps {
+  cx: number;
+  cy: number;
+  innerRadius: number;
+  outerRadius: number;
+  startAngle: number;
+  endAngle: number;
+  fill: string;
+  payload: PieDataItem;
+  value: number;
+  percent: number;
+}
+
+const renderActiveShape = (props: ActiveShapeProps) => {
   const { cx, cy, innerRadius, outerRadius, startAngle, endAngle, fill, payload, value, percent } = props;
 
   return (
@@ -149,7 +170,7 @@ export const ProductivitySection: React.FC = () => {
   }, [pieData]);
 
   // Handler para clique na fatia do pizza
-  const handlePieClick = (data: any, index: number) => {
+  const handlePieClick = (data: PieDataItem, index: number) => {
     if (selectedActivity === data.name) {
       // Desseleciona
       setSelectedActivity(null);
@@ -422,8 +443,8 @@ export const ProductivitySection: React.FC = () => {
 
                 <Tooltip
                   contentStyle={tooltipStyle}
-                  formatter={(value: number, name: string, props: any) => [
-                    `${value} OS (${props.payload.productivity.toFixed(1)}% prod.)`,
+                  formatter={(value: number, name: string, props: { payload?: PieDataItem }) => [
+                    `${value} OS (${(props.payload?.productivity ?? 0).toFixed(1)}% prod.)`,
                     name
                   ]}
                 />
