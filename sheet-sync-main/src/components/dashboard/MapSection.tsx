@@ -6,7 +6,7 @@ import { useDashboard } from '@/contexts/DashboardContext';
 import { DEFAULT_CENTER, DEFAULT_ZOOM } from '@/config/constants';
 
 // Fix for default markers
-delete (L.Icon.Default.prototype as any)._getIconUrl;
+delete (L.Icon.Default.prototype as { _getIconUrl?: unknown })._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
   iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
@@ -111,7 +111,7 @@ interface NeighborhoodData {
   name: string;
   count: number;
   coords: [number, number];
-  items: any[];
+  items: Record<string, unknown>[];
 }
 
 export const MapSection: React.FC = () => {
@@ -126,7 +126,7 @@ export const MapSection: React.FC = () => {
 
   // Agrupa dados por bairro
   const bairroGroups = useMemo(() => {
-    const groups: Record<string, { items: any[]; cidade?: string }> = {};
+    const groups: Record<string, { items: Record<string, unknown>[]; cidade?: string }> = {};
     
     filteredData.forEach(item => {
       let bairro = String(item.Bairro || item.bairro || '').trim();

@@ -8,6 +8,12 @@ interface Props {
   ranking: RankingData[];
 }
 
+interface CustomTickProps {
+  x?: number;
+  y?: number;
+  payload?: { value?: string };
+}
+
 function shortName(full: string): string {
   const parts = (full || '').trim().split(/\s+/);
 
@@ -20,7 +26,7 @@ function shortName(full: string): string {
   return `${firstName} ${lastInitial}`.trim();
 }
 
-const CustomXAxisTick = ({ x, y, payload }: any) => {
+const CustomXAxisTick = ({ x = 0, y = 0, payload }: CustomTickProps) => {
   const parts = (payload.value || '').split('||');
   const nome = parts[0] || '';
   const cidade = parts[1] || '';

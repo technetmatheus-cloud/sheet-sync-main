@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { Label } from '@/components/ui/label';
-import { ComissionamentoFilters as FiltersType } from '@/types/comissionamento';
+import { ComissionamentoFilters as FiltersType, ManualComissionamentoSubmitData } from '@/types/comissionamento';
 import { Search, X, Upload, FileEdit } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ComissionamentoFormDialog } from './ComissionamentoFormDialog';
@@ -14,7 +14,7 @@ interface Props {
   uniqueFrente: string[];
   totalFiltered: number;
   onImport: (file: File) => Promise<number>;
-  onManualSubmit: (data: Record<string, any>) => Promise<void>;
+  onManualSubmit: (data: ManualComissionamentoSubmitData) => Promise<void>;
   isLoading: boolean;
 }
 
@@ -29,7 +29,11 @@ export const ComissionamentoFilters: React.FC<Props> = ({
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      try { await onImport(file); } catch {}
+      try {
+        await onImport(file);
+      } catch (error) {
+        console.error('Erro ao importar arquivo:', error);
+      }
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
